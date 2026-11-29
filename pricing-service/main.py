@@ -52,7 +52,14 @@ def serve_grpc():
 # --- REST Endpoints ---
 @app.on_event("startup")
 def startup():
-    init_db()
+    import time
+    for i in range(10):
+        try:
+            init_db()
+            break
+        except Exception as e:
+            print(f"DB not ready, retrying ({i+1}/10)...")
+            time.sleep(5)
     import threading
     t = threading.Thread(target=serve_grpc, daemon=True)
     t.start()

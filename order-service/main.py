@@ -12,7 +12,14 @@ RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/")
 
 @app.on_event("startup")
 def startup():
-    init_db()
+    import time
+    for i in range(10):
+        try:
+            init_db()
+            break
+        except Exception as e:
+            print(f"DB not ready, retrying ({i+1}/10)...")
+            time.sleep(5)
 
 # --- Schemas ---
 class OrderCreate(BaseModel):
