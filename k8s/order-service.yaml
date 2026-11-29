@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+spec:
+  # 2 replicas — required for Kubernetes self-healing demo
+  replicas: 2
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      containers:
+        - name: order-service
+          image: 2025sl93070/order-service:1.0.0
+          ports:
+            - containerPort: 8001
+          env:
+            - name: DATABASE_URL
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres-order:5432/orderdb
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: o2c-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: o2c-secrets
+                  key: POSTGRES_PASSWORD
+            - name: RABBITMQ_URL
+              value: amqp://$(RABBITMQ_USER):$(RABBITMQ_PASSWORD)@rabbitmq:5672/
+            - name: RABBITMQ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: o2c-secrets
+                  key: RABBITMQ_USER
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: o2c-secrets
+                  key: RABBITMQ_PASSWORD
+            - name: PRICING_SERVICE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: o2c-config
+                  key: PRICING_SERVICE_HOST
+            - name: PRICING_SERVICE_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: o2c-config
+                  key: PRICING_SERVICE_PORT
+            - name: INVENTORY_SERVICE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: o2c-config
+                  key: INVENTORY_SERVICE_HOST
+            - name: INVENTORY_SERVICE_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: o2c-config
+                  key: INVENTORY_SERVICE_PORT
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+spec:
+  selector:
+    app: order-service
+  ports:
+    - port: 8001
+      targetPort: 8001

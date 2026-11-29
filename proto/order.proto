@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package order;
+
+// Pricing Service
+service PricingService {
+  rpc GetPrice (PriceRequest) returns (PriceResponse);
+}
+
+message PriceRequest {
+  string material_id = 1;
+  string customer_id = 2;
+  int32  quantity    = 3;
+}
+
+message PriceResponse {
+  string material_id  = 1;
+  float  unit_price   = 2;
+  float  total_price  = 3;
+  string currency     = 4;
+  bool   is_fallback  = 5;
+}
+
+// Inventory Service
+service InventoryService {
+  rpc CheckAvailability (InventoryRequest) returns (InventoryResponse);
+}
+
+message InventoryRequest {
+  string material_id = 1;
+  int32  quantity    = 2;
+}
+
+message InventoryResponse {
+  string material_id  = 1;
+  int32  available    = 2;
+  bool   is_available = 3;
+  string warehouse    = 4;
+}

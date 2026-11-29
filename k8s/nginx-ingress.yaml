@@ -1,0 +1,103 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+data:
+  default.conf: |
+    upstream order_service    { server order-service:8001; }
+    upstream pricing_service  { server pricing-service:8002; }
+    upstream inventory_service { server inventory-service:8003; }
+    upstream billing_service  { server billing-service:8004; }
+
+    server {
+      listen 80;
+
+      location /api/orders {
+        proxy_pass http://order_service/orders;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+      }
+      location /api/orders/ {
+        proxy_pass http://order_service/orders/;
+        proxy_set_header Host $host;
+      }
+      location /api/circuit-breaker/ {
+        proxy_pass http://order_service/circuit-breaker/;
+        proxy_set_header Host $host;
+      }
+      location /api/pricing {
+        proxy_pass http://pricing_service/pricing;
+        proxy_set_header Host $host;
+      }
+      location /api/inventory {
+        proxy_pass http://inventory_service/inventory;
+        proxy_set_header Host $host;
+      }
+      location /api/bills {
+        proxy_pass http://billing_service/bills;
+        proxy_set_header Host $host;
+      }
+      location /health {
+        return 200 '{"status":"healthy","service":"nginx-gateway"}';
+        add_header Content-Type application/json;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-gateway
+  template:
+    metadata:
+      labels:
+        app: nginx-gateway
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: nginx-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-gateway
+spec:
+  type: NodePort
+  selector:
+    app: nginx-gateway
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080

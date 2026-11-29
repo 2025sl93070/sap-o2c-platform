@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: o2c-config
+  namespace: default
+data:
+  PRICING_SERVICE_HOST: "pricing-service"
+  PRICING_SERVICE_PORT: "50051"
+  INVENTORY_SERVICE_HOST: "inventory-service"
+  INVENTORY_SERVICE_PORT: "50052"
+  POSTGRES_ORDER_DB: "orderdb"
+  POSTGRES_PRICING_DB: "pricingdb"
+  POSTGRES_INVENTORY_DB: "inventorydb"
