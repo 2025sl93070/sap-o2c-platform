@@ -19,8 +19,6 @@ spec:
           ports:
             - containerPort: 8001
           env:
-            - name: DATABASE_URL
-              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres-order:5432/orderdb
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
@@ -31,8 +29,6 @@ spec:
                 secretKeyRef:
                   name: o2c-secrets
                   key: POSTGRES_PASSWORD
-            - name: RABBITMQ_URL
-              value: amqp://$(RABBITMQ_USER):$(RABBITMQ_PASSWORD)@rabbitmq:5672/
             - name: RABBITMQ_USER
               valueFrom:
                 secretKeyRef:
@@ -43,6 +39,10 @@ spec:
                 secretKeyRef:
                   name: o2c-secrets
                   key: RABBITMQ_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres-order:5432/orderdb
+            - name: RABBITMQ_URL
+              value: amqp://$(RABBITMQ_USER):$(RABBITMQ_PASSWORD)@rabbitmq:5672/
             - name: PRICING_SERVICE_HOST
               valueFrom:
                 configMapKeyRef:

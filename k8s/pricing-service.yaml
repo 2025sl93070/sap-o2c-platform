@@ -19,8 +19,6 @@ spec:
             - containerPort: 8002
             - containerPort: 50051
           env:
-            - name: DATABASE_URL
-              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres-pricing:5432/pricingdb
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
@@ -31,6 +29,8 @@ spec:
                 secretKeyRef:
                   name: o2c-secrets
                   key: POSTGRES_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres-pricing:5432/pricingdb
           resources:
             requests:
               cpu: 100m

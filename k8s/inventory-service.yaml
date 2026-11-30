@@ -19,8 +19,6 @@ spec:
             - containerPort: 8003
             - containerPort: 50052
           env:
-            - name: DATABASE_URL
-              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres-inventory:5432/inventorydb
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
@@ -31,6 +29,8 @@ spec:
                 secretKeyRef:
                   name: o2c-secrets
                   key: POSTGRES_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres-inventory:5432/inventorydb
           resources:
             requests:
               cpu: 100m
