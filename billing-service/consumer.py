@@ -33,7 +33,11 @@ async def start_consumer():
             queue      = await channel.declare_queue("billing_queue", durable=True)
             await queue.consume(process_billing)
             print("[Billing Consumer] Listening on billing_queue...")
-            await asyncio.Future()
+            # Keep alive until connection drops or task is cancelled
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            print("[Billing Consumer] Shutting down.")
+            return
         except Exception as e:
             print(f"[Billing Consumer] Error: {e} — retrying in 5s")
             await asyncio.sleep(5)

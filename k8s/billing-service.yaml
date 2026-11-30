@@ -39,7 +39,7 @@ spec:
                   name: o2c-secrets
                   key: RABBITMQ_PASSWORD
             - name: MONGODB_URL
-              value: mongodb://$(MONGO_USER):$(MONGO_PASSWORD)@mongodb:27017
+              value: mongodb://$(MONGO_USER):$(MONGO_PASSWORD)@mongodb:27017/?authSource=admin
             - name: RABBITMQ_URL
               value: amqp://$(RABBITMQ_USER):$(RABBITMQ_PASSWORD)@rabbitmq:5672/
           resources:
