@@ -3,219 +3,470 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAP O2C Platform — TriByte</title>
+<title>SAP O2C Platform</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e0e0e0; min-height: 100vh; }
+:root {
+  --bg: #0a0c14;
+  --surface: #111320;
+  --surface2: #161928;
+  --border: #1f2540;
+  --accent: #3b82f6;
+  --accent2: #6366f1;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --purple: #a855f7;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-  header {
-    background: linear-gradient(135deg, #1a73e8, #0d47a1);
-    padding: 18px 32px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  header h1 { font-size: 1.4rem; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
-  header span { font-size: 0.85rem; color: #90caf9; }
+/* ── Topbar ── */
+.topbar {
+  background: linear-gradient(90deg, #0d1117 0%, #161928 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.topbar h1 { font-size: 1.05rem; font-weight: 700; color: #fff; }
+.topbar-sub { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 20px; }
+.status-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2);
+  border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; color: var(--green);
+}
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+.team-badge { font-size: 0.75rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; }
 
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 24px 32px; }
-  .card {
-    background: #1e2130;
-    border-radius: 12px;
-    padding: 20px 24px;
-    border: 1px solid #2a2f45;
-  }
-  .card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: #90caf9; display: flex; align-items: center; gap: 8px; }
-  .card h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: #1a73e8; }
+/* ── Layout ── */
+.main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
 
-  label { display: block; font-size: 0.78rem; color: #9e9e9e; margin-bottom: 4px; margin-top: 12px; }
-  input, select {
-    width: 100%; padding: 8px 12px; border-radius: 6px;
-    background: #12151f; border: 1px solid #2a2f45; color: #e0e0e0;
-    font-size: 0.88rem; outline: none;
-  }
-  input:focus, select:focus { border-color: #1a73e8; }
+/* ── Flow Banner ── */
+.flow-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.flow-banner::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--purple));
+}
+.flow-title { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.flow-nodes { display: flex; align-items: center; gap: 0; }
+.flow-node {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 10px; text-align: center;
+  position: relative; transition: border-color 0.2s;
+}
+.flow-node:hover { border-color: var(--accent); }
+.flow-node .fn-icon { font-size: 1.5rem; margin-bottom: 6px; }
+.flow-node .fn-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+.flow-node .fn-port { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+.flow-node .fn-tag {
+  display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 20px;
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.tag-rest  { background: rgba(34,197,94,0.15); color: #86efac; }
+.tag-grpc  { background: rgba(59,130,246,0.15); color: #93c5fd; }
+.tag-mq    { background: rgba(245,158,11,0.15); color: #fcd34d; }
+.flow-arrow {
+  display: flex; flex-direction: column; align-items: center; padding: 0 8px; color: var(--muted);
+}
+.flow-arrow .arr { font-size: 1.1rem; }
+.flow-arrow .arr-label { font-size: 0.6rem; color: var(--muted); margin-top: 2px; }
 
-  .btn {
-    margin-top: 14px; width: 100%; padding: 10px;
-    background: #1a73e8; color: #fff; border: none;
-    border-radius: 8px; font-size: 0.9rem; font-weight: 600;
-    cursor: pointer; transition: background 0.2s;
-  }
-  .btn:hover { background: #1557b0; }
-  .btn.danger { background: #c62828; }
-  .btn.danger:hover { background: #8b1a1a; }
-  .btn.success { background: #2e7d32; }
-  .btn.success:hover { background: #1b5e20; }
-  .btn.secondary { background: #2a2f45; }
-  .btn.secondary:hover { background: #353b55; }
+/* ── Grid ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
 
-  .response {
-    margin-top: 12px; background: #12151f; border-radius: 6px;
-    padding: 10px 12px; font-size: 0.78rem; font-family: monospace;
-    color: #80cbc4; min-height: 40px; max-height: 160px; overflow-y: auto;
-    border: 1px solid #1e2130; white-space: pre-wrap; word-break: break-all;
-  }
+/* ── Card ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+}
+.card-header {
+  padding: 16px 20px 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.88rem; font-weight: 600; color: var(--text);
+}
+.card-icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.icon-blue   { background: rgba(59,130,246,0.15); }
+.icon-green  { background: rgba(34,197,94,0.15); }
+.icon-purple { background: rgba(168,85,247,0.15); }
+.icon-yellow { background: rgba(245,158,11,0.15); }
+.icon-red    { background: rgba(239,68,68,0.15); }
+.card-body { padding: 16px 20px 20px; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-  th { text-align: left; padding: 8px 10px; color: #9e9e9e; border-bottom: 1px solid #2a2f45; font-weight: 500; }
-  td { padding: 8px 10px; border-bottom: 1px solid #1a1e2e; }
-  tr:last-child td { border-bottom: none; }
+/* ── Form elements ── */
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 0.72rem; font-weight: 500; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+.field input, .field select {
+  width: 100%; padding: 9px 12px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); font-size: 0.85rem; outline: none; transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
 
-  .badge {
-    display: inline-block; padding: 2px 10px; border-radius: 20px;
-    font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
-  }
-  .badge.confirmed { background: #1b5e20; color: #a5d6a7; }
-  .badge.cancelled { background: #4a1515; color: #ef9a9a; }
-  .badge.billed    { background: #0d47a1; color: #90caf9; }
-  .badge.open      { background: #7f1d00; color: #fca5a5; }
-  .badge.closed    { background: #14532d; color: #86efac; }
-  .badge.halfopen  { background: #78350f; color: #fcd34d; }
-  .badge.fallback  { background: #3b1764; color: #d8b4fe; }
+/* ── Buttons ── */
+.btn {
+  width: 100%; padding: 10px 16px; border: none; border-radius: 9px;
+  font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 4px;
+}
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+.btn-success { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+.btn-success:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(34,197,94,0.3); }
+.btn-ghost { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+.btn-sm { width: auto; padding: 5px 12px; font-size: 0.75rem; margin-top: 0; }
 
-  .cb-panel { display: flex; gap: 16px; margin-top: 8px; }
-  .cb-box {
-    flex: 1; background: #12151f; border-radius: 8px; padding: 14px;
-    border: 1px solid #2a2f45; text-align: center;
-  }
-  .cb-box .name { font-size: 0.75rem; color: #9e9e9e; margin-bottom: 6px; }
-  .cb-box .state { font-size: 1.3rem; font-weight: 700; }
-  .cb-box .fails { font-size: 0.75rem; color: #9e9e9e; margin-top: 4px; }
+/* ── Response box ── */
+.resp {
+  margin-top: 10px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; font-family: 'Fira Code', monospace;
+  font-size: 0.72rem; color: #67e8f9; min-height: 36px; max-height: 120px;
+  overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+  transition: border-color 0.2s;
+}
+.resp.ok  { border-color: rgba(34,197,94,0.3); color: #86efac; }
+.resp.err { border-color: rgba(239,68,68,0.3); color: #fca5a5; }
 
-  .full-width { grid-column: 1 / -1; }
-  .refresh-btn { float: right; font-size: 0.75rem; padding: 4px 10px; margin-top: -2px; width: auto; }
+/* ── Circuit breaker panel ── */
+.cb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.cb-box {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px; text-align: center; transition: border-color 0.3s;
+}
+.cb-box.state-open    { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.05); }
+.cb-box.state-closed  { border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.03); }
+.cb-box.state-halfopen{ border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.05); }
+.cb-svc  { font-size: 0.68rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+.cb-state-icon { font-size: 1.8rem; margin-bottom: 4px; }
+.cb-state-text { font-size: 0.78rem; font-weight: 700; }
+.cb-fails { font-size: 0.68rem; color: var(--muted); margin-top: 4px; }
+.text-open { color: var(--red); }
+.text-closed { color: var(--green); }
+.text-halfopen { color: var(--yellow); }
 
-  .flow-steps { display: flex; align-items: center; gap: 0; margin: 12px 0 16px; }
-  .step {
-    flex: 1; text-align: center; padding: 8px 4px; background: #12151f;
-    border: 1px solid #2a2f45; font-size: 0.72rem; color: #9e9e9e;
-  }
-  .step:first-child { border-radius: 6px 0 0 6px; }
-  .step:last-child  { border-radius: 0 6px 6px 0; }
-  .step .icon { font-size: 1.1rem; display: block; margin-bottom: 2px; }
-  .arrow { color: #2a2f45; font-size: 1rem; }
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+thead th {
+  padding: 10px 12px; text-align: left; font-size: 0.68rem; font-weight: 600;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px;
+  border-bottom: 1px solid var(--border); background: var(--surface2);
+}
+tbody td { padding: 11px 12px; border-bottom: 1px solid rgba(31,37,64,0.6); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,0.02); }
+.id-cell { font-family: monospace; font-size: 0.72rem; color: var(--muted); }
 
-  .tag-grpc    { color: #81d4fa; font-size: 0.7rem; }
-  .tag-rest    { color: #a5d6a7; font-size: 0.7rem; }
-  .tag-mq      { color: #ffe082; font-size: 0.7rem; }
+/* ── Badges ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px; font-size: 0.68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-confirmed { background: rgba(34,197,94,0.12);  color: #86efac;  border: 1px solid rgba(34,197,94,0.2); }
+.badge-cancelled { background: rgba(239,68,68,0.12);  color: #fca5a5;  border: 1px solid rgba(239,68,68,0.2); }
+.badge-billed    { background: rgba(59,130,246,0.12); color: #93c5fd;  border: 1px solid rgba(59,130,246,0.2); }
+.badge-fallback  { background: rgba(168,85,247,0.12); color: #d8b4fe;  border: 1px solid rgba(168,85,247,0.2); }
+.badge-live      { background: rgba(34,197,94,0.1);   color: #86efac; }
 
-  .empty { color: #555; font-style: italic; text-align: center; padding: 20px 0; font-size: 0.82rem; }
+/* ── Stats row ── */
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+}
+.stat-icon { font-size: 1.6rem; }
+.stat-val { font-size: 1.5rem; font-weight: 700; color: var(--text); line-height: 1; }
+.stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+/* ── Empty state ── */
+.empty-state { padding: 32px; text-align: center; color: var(--muted); font-size: 0.82rem; }
+.empty-state .ei { font-size: 2rem; margin-bottom: 8px; opacity: 0.4; }
+
+/* ── Section header ── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title { font-size: 1rem; font-weight: 700; }
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 18px; font-size: 0.82rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  transform: translateY(80px); opacity: 0; transition: all 0.3s;
+  display: flex; align-items: center; gap: 8px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.ok   { border-color: rgba(34,197,94,0.4); color: #86efac; }
+#toast.err  { border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+
+/* loading spinner */
+.spin { display: inline-block; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>SAP Order-to-Cash Platform</h1>
-  <span>TriByte &nbsp;|&nbsp; BITS Pilani WILP &nbsp;|&nbsp; Scalable Services</span>
-</header>
-
-<div class="grid">
-
-  <!-- Flow diagram -->
-  <div class="card full-width">
-    <h2><span class="dot"></span>O2C Flow Architecture</h2>
-    <div class="flow-steps">
-      <div class="step"><span class="icon">🛒</span>Order<br><span class="tag-rest">REST</span></div>
-      <div class="arrow">→</div>
-      <div class="step"><span class="icon">💰</span>Pricing<br><span class="tag-grpc">gRPC</span></div>
-      <div class="arrow">→</div>
-      <div class="step"><span class="icon">📦</span>Inventory<br><span class="tag-grpc">gRPC</span></div>
-      <div class="arrow">→</div>
-      <div class="step"><span class="icon">🧾</span>Billing<br><span class="tag-mq">RabbitMQ</span></div>
+<!-- Topbar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-icon">🏭</div>
+    <div>
+      <div class="topbar h1" style="font-size:1rem;font-weight:700;color:#fff">SAP Order-to-Cash Platform</div>
+      <div class="topbar-sub">Microservices Demo &nbsp;·&nbsp; 4 Services &nbsp;·&nbsp; REST · gRPC · RabbitMQ</div>
     </div>
   </div>
-
-  <!-- Seed Pricing -->
-  <div class="card">
-    <h2><span class="dot"></span>Seed Pricing</h2>
-    <label>Material ID</label>
-    <input id="p-mat" value="MAT-001">
-    <label>Customer ID</label>
-    <input id="p-cust" value="CUST-001">
-    <label>Unit Price (USD)</label>
-    <input id="p-price" type="number" value="100">
-    <button class="btn" onclick="seedPricing()">Add Pricing Condition</button>
-    <div class="response" id="p-res">—</div>
+  <div class="topbar-right">
+    <div class="status-pill"><div class="pulse"></div> All Services Running</div>
+    <div class="team-badge">TriByte &nbsp;|&nbsp; BITS Pilani WILP</div>
   </div>
+</div>
 
-  <!-- Seed Inventory -->
-  <div class="card">
-    <h2><span class="dot"></span>Seed Inventory</h2>
-    <label>Material ID</label>
-    <input id="i-mat" value="MAT-001">
-    <label>Quantity</label>
-    <input id="i-qty" type="number" value="500">
-    <label>Warehouse</label>
-    <input id="i-wh" value="WH-01">
-    <button class="btn" onclick="seedInventory()">Add Inventory</button>
-    <div class="response" id="i-res">—</div>
-  </div>
+<div class="main">
 
-  <!-- Create Order -->
-  <div class="card">
-    <h2><span class="dot"></span>Create Order</h2>
-    <label>Customer ID</label>
-    <input id="o-cust" value="CUST-001">
-    <label>Material ID</label>
-    <input id="o-mat" value="MAT-001">
-    <label>Quantity</label>
-    <input id="o-qty" type="number" value="5">
-    <button class="btn success" onclick="createOrder()">Place Order</button>
-    <div class="response" id="o-res">—</div>
-  </div>
-
-  <!-- Circuit Breaker -->
-  <div class="card">
-    <h2><span class="dot"></span>Circuit Breaker Status</h2>
-    <div class="cb-panel">
-      <div class="cb-box">
-        <div class="name">Pricing Breaker</div>
-        <div class="state" id="cb-pricing-state">—</div>
-        <div class="fails" id="cb-pricing-fails"></div>
+  <!-- Flow Banner -->
+  <div class="flow-banner">
+    <div class="flow-title">Order-to-Cash Flow</div>
+    <div class="flow-nodes">
+      <div class="flow-node">
+        <div class="fn-icon">🛒</div>
+        <div class="fn-name">Order Service</div>
+        <div class="fn-port">:8001</div>
+        <div><span class="fn-tag tag-rest">REST</span></div>
       </div>
-      <div class="cb-box">
-        <div class="name">Inventory Breaker</div>
-        <div class="state" id="cb-inv-state">—</div>
-        <div class="fails" id="cb-inv-fails"></div>
+      <div class="flow-arrow"><div class="arr">→</div><div class="arr-label">gRPC</div></div>
+      <div class="flow-node">
+        <div class="fn-icon">💰</div>
+        <div class="fn-name">Pricing Service</div>
+        <div class="fn-port">:8002 / :50051</div>
+        <div><span class="fn-tag tag-grpc">gRPC</span></div>
+      </div>
+      <div class="flow-arrow"><div class="arr">→</div><div class="arr-label">gRPC</div></div>
+      <div class="flow-node">
+        <div class="fn-icon">📦</div>
+        <div class="fn-name">Inventory Service</div>
+        <div class="fn-port">:8003 / :50052</div>
+        <div><span class="fn-tag tag-grpc">gRPC</span></div>
+      </div>
+      <div class="flow-arrow"><div class="arr">→</div><div class="arr-label">MQ</div></div>
+      <div class="flow-node">
+        <div class="fn-icon">🧾</div>
+        <div class="fn-name">Billing Service</div>
+        <div class="fn-port">:8004</div>
+        <div><span class="fn-tag tag-mq">RabbitMQ</span></div>
       </div>
     </div>
-    <button class="btn secondary" style="margin-top:14px" onclick="loadCB()">Refresh Status</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats" id="stats-row">
+    <div class="stat-card"><div class="stat-icon">📋</div><div><div class="stat-val" id="st-orders">—</div><div class="stat-label">Total Orders</div></div></div>
+    <div class="stat-card"><div class="stat-icon">🧾</div><div><div class="stat-val" id="st-bills">—</div><div class="stat-label">Bills Generated</div></div></div>
+    <div class="stat-card"><div class="stat-icon">💵</div><div><div class="stat-val" id="st-revenue">—</div><div class="stat-label">Total Revenue</div></div></div>
+    <div class="stat-card"><div class="stat-icon">🔌</div><div><div class="stat-val" id="st-cb">—</div><div class="stat-label">Circuit Breaker</div></div></div>
+  </div>
+
+  <!-- Action cards row -->
+  <div class="grid3">
+
+    <!-- Seed Pricing -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-icon icon-yellow">💰</div>
+          Seed Pricing
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Material ID</label><input id="p-mat" value="MAT-001"></div>
+        <div class="field"><label>Customer ID</label><input id="p-cust" value="CUST-001"></div>
+        <div class="field"><label>Unit Price (USD)</label><input id="p-price" type="number" value="100"></div>
+        <button class="btn btn-primary" onclick="seedPricing()">💰 Add Pricing Condition</button>
+        <div class="resp" id="p-res">Waiting…</div>
+      </div>
+    </div>
+
+    <!-- Seed Inventory -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-icon icon-blue">📦</div>
+          Seed Inventory
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Material ID</label><input id="i-mat" value="MAT-001"></div>
+        <div class="field"><label>Quantity</label><input id="i-qty" type="number" value="500"></div>
+        <div class="field"><label>Warehouse</label><input id="i-wh" value="WH-01"></div>
+        <button class="btn btn-primary" onclick="seedInventory()">📦 Add Stock</button>
+        <div class="resp" id="i-res">Waiting…</div>
+      </div>
+    </div>
+
+    <!-- Create Order -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-icon icon-green">🛒</div>
+          Place Order
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="field"><label>Customer ID</label><input id="o-cust" value="CUST-001"></div>
+        <div class="field"><label>Material ID</label><input id="o-mat" value="MAT-001"></div>
+        <div class="field"><label>Quantity</label><input id="o-qty" type="number" value="5"></div>
+        <button class="btn btn-success" onclick="createOrder()">🚀 Place Order</button>
+        <div class="resp" id="o-res">Waiting…</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Circuit Breaker + Bills side by side -->
+  <div class="grid2">
+
+    <!-- Circuit Breaker -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-icon icon-red">⚡</div>
+          Circuit Breaker Monitor
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadCB()">↻ Refresh</button>
+      </div>
+      <div class="card-body">
+        <div class="cb-grid">
+          <div class="cb-box" id="cb-pricing-box">
+            <div class="cb-svc">Pricing Service</div>
+            <div class="cb-state-icon" id="cb-pricing-icon">⚪</div>
+            <div class="cb-state-text" id="cb-pricing-state">Loading…</div>
+            <div class="cb-fails" id="cb-pricing-fails"></div>
+          </div>
+          <div class="cb-box" id="cb-inv-box">
+            <div class="cb-svc">Inventory Service</div>
+            <div class="cb-state-icon" id="cb-inv-icon">⚪</div>
+            <div class="cb-state-text" id="cb-inv-state">Loading…</div>
+            <div class="cb-fails" id="cb-inv-fails"></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:8px;border:1px solid var(--border);font-size:0.75rem;color:var(--muted);line-height:1.6">
+          <strong style="color:var(--text)">How to trigger:</strong><br>
+          1. Run <code style="color:#67e8f9">docker compose stop pricing-service</code><br>
+          2. Place 3 orders → breaker opens<br>
+          3. Restart pricing → wait 60s → place order → breaker closes
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Bills -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-icon icon-purple">🧾</div>
+          Bills (via RabbitMQ)
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadBills()">↻ Refresh</button>
+      </div>
+      <div class="card-body">
+        <div id="bills-table">
+          <div class="empty-state"><div class="ei">🧾</div>No bills yet</div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- Orders Table -->
-  <div class="card full-width">
-    <h2>
-      <span class="dot"></span>Orders
-      <button class="btn secondary refresh-btn" onclick="loadOrders()">↻ Refresh</button>
-    </h2>
-    <div id="orders-table"><div class="empty">No orders yet</div></div>
+  <div class="card">
+    <div class="card-header" style="padding:20px 24px 0">
+      <div class="section-header" style="width:100%;margin-bottom:0">
+        <div class="card-title" style="font-size:0.95rem">
+          <div class="card-icon icon-green">📋</div>
+          All Orders
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadOrders()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding-top:14px">
+      <div class="table-wrap" id="orders-table">
+        <div class="empty-state"><div class="ei">📋</div>No orders yet — place your first order above</div>
+      </div>
+    </div>
   </div>
 
-  <!-- Bills Table -->
-  <div class="card full-width">
-    <h2>
-      <span class="dot"></span>Bills (via RabbitMQ → Billing Service)
-      <button class="btn secondary refresh-btn" onclick="loadBills()">↻ Refresh</button>
-    </h2>
-    <div id="bills-table"><div class="empty">No bills yet</div></div>
-  </div>
+</div><!-- /main -->
 
-</div>
+<div id="toast"></div>
 
 <script>
-const BASE = '';  // same origin via nginx
+const BASE = '';
+
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='ok'?'✓ ':'✕ ') + msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 3000);
+}
 
 async function api(method, path, body) {
   const opts = { method, headers: { 'Content-Type': 'application/json' } };
   if (body) opts.body = JSON.stringify(body);
   const r = await fetch(BASE + path, opts);
-  return r.json();
+  const data = await r.json();
+  if (!r.ok) throw data;
+  return data;
 }
 
-function show(id, data) {
-  document.getElementById(id).textContent =
-    typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+function setResp(id, data, ok=true) {
+  const el = document.getElementById(id);
+  el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+  el.className = 'resp ' + (ok ? 'ok' : 'err');
 }
 
 async function seedPricing() {
@@ -226,8 +477,9 @@ async function seedPricing() {
       unit_price: parseFloat(document.getElementById('p-price').value),
       currency: 'USD'
     });
-    show('p-res', d);
-  } catch(e) { show('p-res', 'Error: ' + e.message); }
+    setResp('p-res', d);
+    toast('Pricing condition added');
+  } catch(e) { setResp('p-res', e, false); toast('Error: ' + JSON.stringify(e), 'err'); }
 }
 
 async function seedInventory() {
@@ -237,83 +489,139 @@ async function seedInventory() {
       quantity: parseInt(document.getElementById('i-qty').value),
       warehouse: document.getElementById('i-wh').value
     });
-    show('i-res', d);
-  } catch(e) { show('i-res', 'Error: ' + e.message); }
+    setResp('i-res', d);
+    toast('Inventory added');
+  } catch(e) { setResp('i-res', e, false); toast('Error: ' + JSON.stringify(e), 'err'); }
 }
 
 async function createOrder() {
+  const btn = document.querySelector('[onclick="createOrder()"]');
+  btn.innerHTML = '<span class="spin">⟳</span> Processing…';
+  btn.disabled = true;
   try {
     const d = await api('POST', '/api/orders', {
       customer_id: document.getElementById('o-cust').value,
       material_id: document.getElementById('o-mat').value,
       quantity: parseInt(document.getElementById('o-qty').value)
     });
-    show('o-res', d);
-    setTimeout(() => { loadOrders(); loadBills(); loadCB(); }, 1500);
-  } catch(e) { show('o-res', 'Error: ' + e.message); }
+    setResp('o-res', d);
+    const fp = d.is_fallback_price ? ' (fallback price)' : '';
+    toast(`Order ${d.status} — $${d.total_price}${fp}`);
+    setTimeout(() => { loadOrders(); loadBills(); loadCB(); loadStats(); }, 1200);
+  } catch(e) {
+    setResp('o-res', e, false);
+    toast('Order failed: ' + (e.detail || JSON.stringify(e)), 'err');
+  }
+  btn.innerHTML = '🚀 Place Order';
+  btn.disabled = false;
 }
 
 async function loadOrders() {
   try {
     const orders = await api('GET', '/api/orders');
     const el = document.getElementById('orders-table');
-    if (!orders.length) { el.innerHTML = '<div class="empty">No orders yet</div>'; return; }
+    if (!orders.length) {
+      el.innerHTML = '<div class="empty-state"><div class="ei">📋</div>No orders yet</div>';
+      return;
+    }
     el.innerHTML = `<table>
-      <thead><tr><th>ID</th><th>Customer</th><th>Material</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>Status</th><th>Fallback?</th></tr></thead>
-      <tbody>${orders.map(o => `<tr>
-        <td style="font-family:monospace;font-size:0.72rem">${o.id.slice(0,8)}…</td>
+      <thead><tr>
+        <th>Order ID</th><th>Customer</th><th>Material</th>
+        <th>Qty</th><th>Unit Price</th><th>Total</th><th>Status</th><th>Price Source</th>
+      </tr></thead>
+      <tbody>${orders.slice().reverse().map(o => `<tr>
+        <td class="id-cell">${o.id.slice(0,8)}…</td>
         <td>${o.customer_id}</td>
         <td>${o.material_id}</td>
         <td>${o.quantity}</td>
         <td>$${o.unit_price}</td>
-        <td>$${o.total_price}</td>
-        <td><span class="badge ${o.status.toLowerCase()}">${o.status}</span></td>
-        <td>${o.is_fallback_price ? '<span class="badge fallback">Fallback</span>' : '—'}</td>
+        <td style="font-weight:600">$${o.total_price}</td>
+        <td><span class="badge badge-${o.status.toLowerCase()}">${o.status}</span></td>
+        <td>${o.is_fallback_price
+          ? '<span class="badge badge-fallback">⚡ Fallback</span>'
+          : '<span style="color:var(--muted);font-size:0.75rem">Live Pricing</span>'}</td>
       </tr>`).join('')}</tbody>
     </table>`;
-  } catch(e) { document.getElementById('orders-table').innerHTML = '<div class="empty">Error loading orders</div>'; }
+  } catch(e) {}
 }
 
 async function loadBills() {
   try {
     const bills = await api('GET', '/api/bills');
     const el = document.getElementById('bills-table');
-    if (!bills.length) { el.innerHTML = '<div class="empty">No bills yet — create an order first</div>'; return; }
+    if (!bills.length) {
+      el.innerHTML = '<div class="empty-state"><div class="ei">🧾</div>No bills yet — create an order first</div>';
+      return;
+    }
     el.innerHTML = `<table>
-      <thead><tr><th>Order ID</th><th>Customer</th><th>Material</th><th>Qty</th><th>Total</th><th>Status</th><th>Billed At</th></tr></thead>
-      <tbody>${bills.map(b => `<tr>
-        <td style="font-family:monospace;font-size:0.72rem">${b.order_id.slice(0,8)}…</td>
+      <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Billed At</th></tr></thead>
+      <tbody>${bills.slice().reverse().map(b => `<tr>
+        <td class="id-cell">${b.order_id.slice(0,8)}…</td>
         <td>${b.customer_id}</td>
-        <td>${b.material_id}</td>
-        <td>${b.quantity}</td>
-        <td>$${b.total_price}</td>
-        <td><span class="badge billed">${b.status}</span></td>
-        <td style="font-size:0.72rem">${b.billed_at ? b.billed_at.slice(0,19).replace('T',' ') : '—'}</td>
+        <td style="font-weight:600">$${b.total_price}</td>
+        <td><span class="badge badge-billed">✓ ${b.status}</span></td>
+        <td style="font-size:0.72rem;color:var(--muted)">${b.billed_at ? b.billed_at.slice(0,19).replace('T',' ') : '—'}</td>
       </tr>`).join('')}</tbody>
     </table>`;
-  } catch(e) { document.getElementById('bills-table').innerHTML = '<div class="empty">Error loading bills</div>'; }
+  } catch(e) {}
+}
+
+function cbClass(state) {
+  if (state === 'open') return 'state-open';
+  if (state === 'half-open') return 'state-halfopen';
+  return 'state-closed';
+}
+function cbIcon(state) {
+  if (state === 'open') return '🔴';
+  if (state === 'half-open') return '🟡';
+  return '🟢';
+}
+function cbTextClass(state) {
+  if (state === 'open') return 'text-open';
+  if (state === 'half-open') return 'text-halfopen';
+  return 'text-closed';
 }
 
 async function loadCB() {
   try {
     const d = await api('GET', '/api/circuit-breaker/status');
-    const stateClass = s => s === 'open' ? 'open' : s === 'half-open' ? 'halfopen' : 'closed';
-    const stateIcon  = s => s === 'open' ? '🔴 OPEN' : s === 'half-open' ? '🟡 HALF-OPEN' : '🟢 CLOSED';
-    document.getElementById('cb-pricing-state').innerHTML =
-      `<span class="badge ${stateClass(d.pricing_breaker.state)}">${stateIcon(d.pricing_breaker.state)}</span>`;
-    document.getElementById('cb-pricing-fails').textContent =
-      `Failures: ${d.pricing_breaker.fail_count}`;
-    document.getElementById('cb-inv-state').innerHTML =
-      `<span class="badge ${stateClass(d.inventory_breaker.state)}">${stateIcon(d.inventory_breaker.state)}</span>`;
-    document.getElementById('cb-inv-fails').textContent =
-      `Failures: ${d.inventory_breaker.fail_count}`;
-  } catch(e) { console.error(e); }
+    const p = d.pricing_breaker, inv = d.inventory_breaker;
+
+    document.getElementById('cb-pricing-box').className = 'cb-box ' + cbClass(p.state);
+    document.getElementById('cb-pricing-icon').textContent = cbIcon(p.state);
+    document.getElementById('cb-pricing-state').className = 'cb-state-text ' + cbTextClass(p.state);
+    document.getElementById('cb-pricing-state').textContent = p.state.toUpperCase();
+    document.getElementById('cb-pricing-fails').textContent = `Failures: ${p.fail_count} / 3`;
+
+    document.getElementById('cb-inv-box').className = 'cb-box ' + cbClass(inv.state);
+    document.getElementById('cb-inv-icon').textContent = cbIcon(inv.state);
+    document.getElementById('cb-inv-state').className = 'cb-state-text ' + cbTextClass(inv.state);
+    document.getElementById('cb-inv-state').textContent = inv.state.toUpperCase();
+    document.getElementById('cb-inv-fails').textContent = `Failures: ${inv.fail_count} / 3`;
+
+    // Update stat
+    const overall = (p.state === 'open' || inv.state === 'open') ? '🔴 OPEN' : '🟢 CLOSED';
+    document.getElementById('st-cb').textContent = overall;
+  } catch(e) {}
 }
 
-// Auto-load on start
-loadOrders(); loadBills(); loadCB();
-// Auto-refresh every 10s
-setInterval(() => { loadOrders(); loadBills(); loadCB(); }, 10000);
+async function loadStats() {
+  try {
+    const [orders, bills] = await Promise.all([
+      api('GET', '/api/orders'),
+      api('GET', '/api/bills')
+    ]);
+    document.getElementById('st-orders').textContent = orders.length;
+    document.getElementById('st-bills').textContent = bills.length;
+    const rev = bills.reduce((s, b) => s + (b.total_price || 0), 0);
+    document.getElementById('st-revenue').textContent = '$' + rev.toLocaleString();
+  } catch(e) {}
+}
+
+// Initial load
+loadOrders(); loadBills(); loadCB(); loadStats();
+// Auto-refresh every 8 seconds
+setInterval(() => { loadOrders(); loadBills(); loadCB(); loadStats(); }, 8000);
 </script>
 </body>
 </html>
