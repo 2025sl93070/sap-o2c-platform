@@ -111,8 +111,12 @@ docker push 2025sl93070/billing-service:1.0.0
 # 1. Start Minikube
 minikube start
 
-# 2. Apply all manifests
-kubectl apply -f k8s/secrets.yaml
+# 2. Create secret from .env file (never commit real credentials)
+kubectl create secret generic o2c-secrets \
+  --from-env-file=.env \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+# 3. Apply all manifests
 kubectl apply -f k8s/configmap.yaml
 kubectl apply -f k8s/postgres-order.yaml
 kubectl apply -f k8s/postgres-pricing.yaml
@@ -125,11 +129,29 @@ kubectl apply -f k8s/order-service.yaml
 kubectl apply -f k8s/billing-service.yaml
 kubectl apply -f k8s/nginx-ingress.yaml
 
-# 3. Wait for all pods to be running
+# 4. Wait for all pods to be running (takes 2-3 minutes)
 kubectl get pods -w
 
-# 4. Get Minikube IP
-minikube service nginx-gateway --url
+# 5. Get the service URL (macOS with Docker driver)
+minikube service nginx-gateway
+# Keep this terminal open — use the printed URL for all curl commands below
+
+# 6. Seed test data (replace URL with output from step 5)
+curl -X POST <URL>/api/pricing \
+  -H "Content-Type: application/json" \
+  -d '{"material_id":"MAT-001","material_name":"Laptop","unit_price":500.0,"currency":"USD"}'
+
+curl -X POST <URL>/api/inventory \
+  -H "Content-Type: application/json" \
+  -d '{"material_id":"MAT-001","material_name":"Laptop","quantity":100,"warehouse":"WH-01"}'
+
+# 7. Create an order
+curl -X POST <URL>/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id":"CUST-999","material_id":"MAT-001","quantity":2}'
+
+# 8. Check bill (wait 3-5 seconds)
+sleep 5 && curl <URL>/api/bills
 ```
 
 ---
@@ -141,7 +163,7 @@ minikube service nginx-gateway --url
 curl http://localhost/api/circuit-breaker/status
 
 # Step 2: Stop Pricing Service
-docker stop sap-o2c-platform-pricing-service-1
+docker compose stop pricing-service
 
 # Step 3: Send 4 requests — watch breaker open after 3 failures
 for i in 1 2 3 4; do
@@ -157,7 +179,7 @@ done
 curl http://localhost/api/circuit-breaker/status
 
 # Step 5: Restart and wait 60s for reset
-docker start sap-o2c-platform-pricing-service-1
+docker compose start pricing-service
 sleep 60
 curl -X POST http://localhost/api/orders \
   -H "Content-Type: application/json" \
